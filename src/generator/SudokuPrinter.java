@@ -12,13 +12,24 @@ public class SudokuPrinter implements Runnable{
     @Override
     public void run() {
         while(!stopped) {
-            SudokuSpiel sudoku = verwaltung.takeSudoku();
+            SudokuSpiel sudoku = null;
+            try {
+                sudoku = verwaltung.takeSudoku();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
             if(sudoku.getLoesung() != null) sudoku.print();
         }
     }
 
     public void stopPrint() {
         this.stopped = true;
-        verwaltung.putSudoku(new SudokuSpiel(null, null));
+        while (verwaltung.getFillStatus() <= SudokuVerwaltung.lwmk) {
+            try {
+                verwaltung.putSudoku(new SudokuSpiel(null, null));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 }

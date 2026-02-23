@@ -16,7 +16,11 @@ public class SudokuCreator implements Runnable{
         while(!stopped) {
             int[][] loesung = SudokuGenerator.generate(false);
             int[][] raetsel = createRaetselFromLoesung(loesung);
-            verwaltung.putSudoku(new SudokuSpiel(loesung, raetsel));
+            try {
+                verwaltung.putSudoku(new SudokuSpiel(loesung, raetsel));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
