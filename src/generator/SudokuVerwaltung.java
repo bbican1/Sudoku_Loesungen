@@ -1,28 +1,39 @@
 package generator;
 
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SudokuVerwaltung {
-    private BlockingQueue<SudokuSpiel> queue = new ArrayBlockingQueue<>(20);
+    public static final int capacity = 20;
+    public static final int lwmk = 5;
+    public static final int hwmk = 15;
+    private List<SudokuSpiel> queue = new ArrayList<>(capacity);
 
-    public void putSudoku(SudokuSpiel sudoku) {
-        try {
-            queue.put(sudoku);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+
+    public synchronized void putSudoku(SudokuSpiel sudoku) throws InterruptedException {
+        System.out.println(queue.size());
+        if(queue.size() >= capacity) {
+            while(queue.size() >= hwmk) wait();
         }
+        queue.addLast(sudoku);
+        notifyAll();
     }
 
-    public SudokuSpiel takeSudoku() {
-        try {
-            return queue.take();
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+    public synchronized SudokuSpiel takeSudoku() throws InterruptedException {
+        System.out.println(queue.size());
+        if(queue.isEmpty()) {
+            while (queue.size() <= lwmk) wait();
         }
+        notifyAll();
+        return queue.removeFirst();
     }
 
-    public void clear() {
-        queue.poll();
+    public synchronized void clear() {
+        queue.clear();
+        notifyAll();
+    }
+
+    public int getFillStatus() {
+        return queue.size();
     }
 }

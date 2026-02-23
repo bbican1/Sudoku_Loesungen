@@ -30,18 +30,16 @@ public class Main {
 
         try {
             Thread.sleep(500);
-
+        } catch (InterruptedException e) {
+        }
+        printer.forEach(SudokuPrinter::stopPrint);
+        try {
+            Thread.sleep(500);
         } catch (InterruptedException e) {
         }
 
         creators.forEach(SudokuCreator::stopRunning);
-        try {
-            Thread.sleep(500);
 
-        } catch (InterruptedException e) {
-        }
-
-        printer.forEach(SudokuPrinter::stopPrint);
 
         for(Thread thread : threads) {
             try {
